@@ -13,15 +13,14 @@ class Config:
 
     db_url = os.environ.get("DATABASE_URL")
     if not db_url:
-        import socket
+        candidate_url = "postgresql://nutrimeal_db_2_user:tWZWQojLdLTleKhZ3p2Q7al61L7DWbEJ@dpg-dchqkgdg1s2s73cs4ig0-a.oregon-postgres.render.com/nutrimeal_db_2?sslmode=require"
         try:
-            s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            s.settimeout(2.0)
-            s.connect(("dpg-d9mnkj61egvs73ei202g.oregon-postgres.render.com", 5432))
-            s.close()
-            db_url = "postgresql://nutrimeal_db_user:9KzZDtQKehdCwmkefUnFoX7Ljm21onP5@dpg-d9mnkj61egvs73ei202g.oregon-postgres.render.com/nutrimeal_db?sslmode=require"
+            import psycopg2
+            conn = psycopg2.connect(candidate_url, connect_timeout=3)
+            conn.close()
+            db_url = candidate_url
         except Exception:
-            print("\n[Warning] Connection to Render PostgreSQL timed out (local network/firewall blocking port 5432).")
+            print("\n[Warning] Connection to Render PostgreSQL failed/timed out (local network/firewall or IP access rule blocking port 5432).")
             print("[Warning] Falling back to local SQLite database so the app can start.")
             db_url = f"sqlite:///{os.path.join(BASE_DIR, 'nutrition_app.db')}"
         
